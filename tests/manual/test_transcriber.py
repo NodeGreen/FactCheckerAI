@@ -1,10 +1,14 @@
-from factcheckerai.io.downloader import ensure_local_audio
+"""
+Manual test for in-memory transcription.
+"""
+from factcheckerai.io.downloader import download_audio
 from factcheckerai.nlp.transcriber import transcribe_audio
 
-# Step 1: Download or use existing audio
-audio_path = ensure_local_audio("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
+print("🎤 Downloading audio...")
+audio_data = download_audio("https://www.youtube.com/shorts/7i8ueCZMeeQ")
 
-# Step 2: Transcribe
-transcript_path = transcribe_audio(audio_path, model_size="tiny")
+print("🧠 Transcribing in memory...")
+text = transcribe_audio(audio_data, model_size="tiny")
 
-print("Transcript file:", transcript_path)
+print("\n🗣️ Transcript preview:")
+print(text[:400], "..." if len(text) > 400 else "")

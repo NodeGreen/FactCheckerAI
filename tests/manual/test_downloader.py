@@ -1,12 +1,11 @@
 """
-Manual test for the downloader module.
-
-This script can be executed directly to verify that the audio-only
-downloader works correctly with both remote URLs and local files.
+Manual test for in-memory downloader.
 """
+from factcheckerai.io.downloader import download_audio
 
-from factcheckerai.io.downloader import ensure_local_audio
+print("🎧 Testing in-memory audio download...")
+audio_data = download_audio("https://www.youtube.com/watch?v=dQw4w9WgXcQ")
 
-# --- Test 1: Download from a remote URL ---
-audio_path = ensure_local_audio("https://www.youtube.com/shorts/7i8ueCZMeeQ")
-print("Audio saved at:", audio_path)
+# Verify type and size
+print(f"✅ Type: {type(audio_data)} | Size: {len(audio_data.getbuffer()) / 1024:.1f} KB")
+print("✅ Downloader works in memory.")

@@ -1,49 +1,33 @@
-import os
+import io
 import time
-from datetime import datetime
 from faster_whisper import WhisperModel
 
 
-def transcribe_audio(audio_path: str, model_size: str = "tiny") -> str:
+def transcribe_audio(audio_data: io.BytesIO, model_size: str = "tiny", save_to_disk: bool = False):
     """
-    Transcribe the given audio file (.mp3, .wav, etc.) using the Faster-Whisper model.
-    The transcript is saved in the same folder as the audio file (usually 'downloads/').
-
-    Args:
-        audio_path (str): Path to the local audio file.
-        model_size (str): Model size to use. Options: "tiny", "base", "small", "medium".
-
-    Returns:
-        str: Path to the saved transcript (.txt file).
+    Transcribe an in-memory audio (BytesIO) with Faster-Whisper.
+    Returns transcript text as string.
+    Optionally saves the transcript to disk.
     """
-    # Validate input file
-    if not os.path.exists(audio_path):
-        raise FileNotFoundError(f"Audio file not found: {audio_path}")
-
-    # Define where to save the transcript (same folder as audio)
-    audio_dir = os.path.dirname(audio_path)
-    audio_name = os.path.splitext(os.path.basename(audio_path))[0]
-    output_file = os.path.join(audio_dir, f"{audio_name}.txt")
-
-    # Load the Faster-Whisper model
-    print(f"🧠 Loading Faster-Whisper model: {model_size} (optimized for Mac Mini)")
     model = WhisperModel(model_size, compute_type="int8")
+    audio_data.seek(0)
 
-    # Run transcription
-    print(f"🎧 Transcribing: {audio_path}")
+    print(f"🧠 Transcribing in memory using {model_size} model...")
     start_time = time.time()
-    segments, info = model.transcribe(audio_path)
+    segments, info = model.transcribe(audio_data)
     elapsed = time.time() - start_time
 
-    # Collect text
-    text_lines = [segment.text.strip() for segment in segments if segment.text.strip()]
-    transcript_text = " ".join(text_lines)
+    text = " ".join(seg.text.strip() for seg in segments if seg.text.strip())
 
-    # Save output next to the audio file
-    with open(output_file, "w", encoding="utf-8") as f:
-        f.write(transcript_text)
+    if save_to_disk:
+        import os
+        from datetime import datetime
+        ts = datetime.now().strftime("%Y%m%d_%H%M%S")
+        out_path = os.path.join("downloads", f"transcript_{ts}.txt")
+        os.makedirs("downloads", exist_ok=True)
+        with open(out_path, "w", encoding="utf-8") as f:
+            f.write(text)
+        print(f"✅ Transcript saved to: {out_path}")
 
-    print(f"✅ Transcript saved to: {output_file}")
-    print(f"⏱️ Processing time: {elapsed:.2f}s | Audio length: {info.duration:.2f}s")
-
-    return output_file
+    print(f"⏱️ Done in {elapsed:.2f}s (length {info.duration:.2f}s)")
+    return text
