@@ -18,18 +18,18 @@ def download_audio(url: str) -> str:
     Returns:
         str: Full path to the downloaded .mp3 file.
     """
-    # Create the 'downloads' folder in the project root if it doesn't exist
+    # Create 'downloads' folder if it doesn't exist
     downloads_dir = os.path.join(os.getcwd(), "downloads")
     os.makedirs(downloads_dir, exist_ok=True)
 
-    # Generate a unique file name based on current timestamp
+    # Generate a unique base file name (without extension)
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-    output_file = os.path.join(downloads_dir, f"audio_{timestamp}.mp3")
+    output_base = os.path.join(downloads_dir, f"audio_{timestamp}")
 
     # yt_dlp configuration
     ydl_opts = {
         "format": "bestaudio/best",
-        "outtmpl": output_file,
+        "outtmpl": output_base,   # no extension!
         "quiet": True,
         "postprocessors": [{
             "key": "FFmpegExtractAudio",
@@ -42,8 +42,17 @@ def download_audio(url: str) -> str:
     with YoutubeDL(ydl_opts) as ydl:
         ydl.download([url])
 
-    print(f"✅ Audio saved to: {output_file}")
-    return output_file
+    # yt_dlp automatically adds .mp3 extension
+    final_path = output_base + ".mp3"
+
+    # --- Verify that file exists and is not empty ---
+    if not os.path.exists(final_path):
+        raise FileNotFoundError(f"Download failed: {final_path} not found.")
+    if os.path.getsize(final_path) == 0:
+        raise RuntimeError(f"Downloaded file is empty: {final_path}")
+
+    print(f"✅ Audio saved to: {final_path}")
+    return final_path
 
 
 def ensure_local_audio(path_or_url: str) -> str:
@@ -60,6 +69,9 @@ def ensure_local_audio(path_or_url: str) -> str:
 
     if not os.path.exists(path_or_url):
         raise FileNotFoundError(f"❌ File not found: {path_or_url}")
+
+    if os.path.getsize(path_or_url) == 0:
+        raise RuntimeError(f"❌ File is empty: {path_or_url}")
 
     print(f"📂 Using local file: {path_or_url}")
     return path_or_url
