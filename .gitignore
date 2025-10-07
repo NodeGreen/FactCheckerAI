@@ -1,0 +1,35 @@
+# --- Python cache ---
+__pycache__/
+*.py[cod]
+*.so
+*.egg
+*.egg-info
+dist/
+build/
+
+# --- Virtual environments ---
+.venv/
+venv/
+env/
+ENV/
+
+# --- macOS junk ---
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# --- Project output folders ---
+downloads/
+runs/
+outputs/
+logs/
+
+# --- IDEs ---
+.vscode/
+.idea/
+
+# --- Misc ---
+*.mp3
+*.mp4
+*.wav
+*.zip
