@@ -1,7 +1,7 @@
 import os
 from dotenv import load_dotenv
 
-# Optional: we import the Gemini library, but won't call it until you have the key
+# Optional import (to allow testing without the package installed)
 try:
     import google.generativeai as genai
 except ImportError:
@@ -10,8 +10,8 @@ except ImportError:
 
 class AIClient:
     """
-    Abstract interface for an AI model client.
-    Different providers (Gemini, OpenAI, Anthropic, etc.) can extend this.
+    Abstract interface for any AI model client.
+    Subclasses must implement analyze_text().
     """
     def analyze_text(self, text: str) -> str:
         raise NotImplementedError("Subclasses must implement this method.")
@@ -19,10 +19,12 @@ class AIClient:
 
 class GeminiClient(AIClient):
     """
-    Concrete implementation of AIClient using Google's Gemini API.
+    Implementation of AIClient using Google's Gemini API.
+    Default model: models/gemini-2.5-flash (fast and free tier).
     """
-    def __init__(self, model_name: str = "gemini-1.5-flash"):
-        # Load API key from .env file
+
+    def __init__(self, model_name: str = "models/gemini-2.0-flash"):
+        # Load API key from .env
         load_dotenv()
         self.api_key = os.getenv("GEMINI_API_KEY")
 
@@ -30,16 +32,21 @@ class GeminiClient(AIClient):
             raise ValueError("❌ GEMINI_API_KEY not found. Please add it to your .env file.")
 
         if not genai:
-            raise ImportError("google-generativeai is not installed. Please run `pip install google-generativeai`")
+            raise ImportError("google-generativeai is not installed. Run `pip install google-generativeai`")
 
-        # Configure Gemini client
+        # Optional: silence gRPC warnings
+        os.environ["GRPC_VERBOSITY"] = "NONE"
+        os.environ["GRPC_TRACE"] = ""
+
+        # Configure Gemini
         genai.configure(api_key=self.api_key)
         self.model = genai.GenerativeModel(model_name)
+
         print(f"🤖 GeminiClient initialized with model: {model_name}")
 
     def analyze_text(self, text: str) -> str:
         """
-        Send text to Gemini and return the model's response as a string.
+        Send text to Gemini and return the raw model response as plain text.
         """
         print("🧠 Sending text to Gemini...")
         response = self.model.generate_content(text)
