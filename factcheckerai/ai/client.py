@@ -1,53 +1,64 @@
 import os
+import sys
+import logging
 from dotenv import load_dotenv
 
-# Optional import (to allow testing without the package installed)
+# ─── Ambiente C-level prima di importare genai ───
+os.environ["GLOG_minloglevel"] = "2"
+os.environ["GRPC_VERBOSITY"] = "ERROR"
+os.environ["GRPC_CPP_ENABLE_LOGGING"] = "0"
+os.environ["TF_CPP_MIN_LOG_LEVEL"] = "3"
+
+logging.getLogger("absl").setLevel(logging.ERROR)
+logging.getLogger("grpc").setLevel(logging.ERROR)
+logging.getLogger("tensorflow").setLevel(logging.ERROR)
+
+# Optional import
 try:
     import google.generativeai as genai
 except ImportError:
     genai = None
 
+# Suppress stderr context as prima
+import contextlib
+@contextlib.contextmanager
+def suppress_stderr():
+    with open(os.devnull, "w") as devnull:
+        old_stderr = sys.stderr
+        sys.stderr = devnull
+        try:
+            yield
+        finally:
+            sys.stderr = old_stderr
+
 
 class AIClient:
-    """
-    Abstract interface for any AI model client.
-    Subclasses must implement analyze_text().
-    """
     def analyze_text(self, text: str) -> str:
-        raise NotImplementedError("Subclasses must implement this method.")
+        raise NotImplementedError()
 
 
 class GeminiClient(AIClient):
-    """
-    Implementation of AIClient using Google's Gemini API.
-    Default model: models/gemini-2.5-flash (fast and free tier).
-    """
-
     def __init__(self, model_name: str = "models/gemini-2.0-flash"):
-        # Load API key from .env
         load_dotenv()
         self.api_key = os.getenv("GEMINI_API_KEY")
-
         if not self.api_key:
-            raise ValueError("❌ GEMINI_API_KEY not found. Please add it to your .env file.")
+            raise ValueError("❌ GEMINI_API_KEY not found")
 
         if not genai:
-            raise ImportError("google-generativeai is not installed. Run `pip install google-generativeai`")
+            raise ImportError("google-generativeai not installed")
 
-        # Optional: silence gRPC warnings
-        os.environ["GRPC_VERBOSITY"] = "NONE"
-        os.environ["GRPC_TRACE"] = ""
+        # usa REST se possibile
+        try:
+            genai.configure(api_key=self.api_key, transport="rest")
+        except TypeError:
+            # fallback se `transport` non è supportato
+            genai.configure(api_key=self.api_key)
 
-        # Configure Gemini
-        genai.configure(api_key=self.api_key)
         self.model = genai.GenerativeModel(model_name)
-
         print(f"🤖 GeminiClient initialized with model: {model_name}")
 
     def analyze_text(self, text: str) -> str:
-        """
-        Send text to Gemini and return the raw model response as plain text.
-        """
         print("🧠 Sending text to Gemini...")
-        response = self.model.generate_content(text)
+        with suppress_stderr():
+            response = self.model.generate_content(text)
         return response.text

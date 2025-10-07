@@ -6,16 +6,11 @@ from factcheckerai.ai.client import AIClient
 
 
 class FactChecker:
-    """
-    High-level logic for factual accuracy analysis.
-    It receives an AIClient (Gemini, ChatGPT, etc.) at construction.
-    """
+    """High-level logic for factual accuracy analysis using any AI client."""
 
     def __init__(self, client: AIClient):
-        # Store the provided AI client instance
         self.client = client
 
-        # Load external prompt from prompts/factcheck_master.txt
         project_root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
         prompt_path = os.path.join(project_root, "prompts", "factcheck_master.txt")
 
@@ -26,15 +21,11 @@ class FactChecker:
             self.prompt_template = f.read()
 
     def analyze(self, request: FactCheckRequest) -> FactCheckResult:
-        """
-        Analyze text using the provided AI client and return an accuracy score.
-        """
+        """Analyze text using the AI client and return a structured result."""
         prompt = f"{self.prompt_template}\n\nTranscript:\n{request.text}"
-        response_text = self.client.analyze_text(prompt)
+        response_text = self.client.analyze_text(prompt).strip()
 
-        # --- Clean response before parsing JSON ---
-        response_text = response_text.strip()
-        # Remove markdown fences like ```json ... ```
+        # Remove ```json fences if present
         response_text = re.sub(r"^```(?:json)?|```$", "", response_text, flags=re.MULTILINE).strip()
 
         try:
@@ -42,8 +33,8 @@ class FactChecker:
             accuracy = float(data.get("accuracy", 0))
             comment = data.get("comment", "").strip()
         except Exception as e:
-            print("⚠️ Invalid JSON returned:", e)
-            print("Raw output:", response_text)
+            print(f"[error] Invalid JSON from model: {e}")
+            print("[debug] Raw output:", response_text)
             accuracy = 0.0
             comment = "Model output could not be parsed."
 
