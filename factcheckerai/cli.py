@@ -43,7 +43,7 @@ def run_pipeline(input_source: str, skip_ai: bool = False, save_to_disk: bool = 
         return
 
     def analyze():
-        client = GeminiClient(model_name="models/gemini-2.0-flash")
+        client = GeminiClient(model_name="models/gemini-2.5-flash")
         checker = FactChecker(client)
         request = FactCheckRequest(text=text)
         return checker.analyze(request)
