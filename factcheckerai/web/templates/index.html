@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FactCheckerAI</title>
+    <link rel="stylesheet" href="/static/style.css" />
+</head>
+<body>
+    <div class="container">
+        <h1>FactCheckerAI</h1>
+
+        <form id="analyzeForm" autocomplete="off">
+            <input type="text" id="urlInput" placeholder="Paste a video URL..." />
+            <button type="submit">Analyze</button>
+        </form>
+
+        <div id="status" class="status hidden"></div>
+
+        <div id="result" class="result hidden">
+            <div id="scoreCircle" class="score-circle">--</div>
+            <div class="result-text">
+                <p id="comment">Result will appear here.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+</body>
+</html>

@@ -4,3 +4,7 @@ rich
 click
 python-dotenv
 google-generativeai
+fastapi
+uvicorn
+jinja2
+python-multipart
