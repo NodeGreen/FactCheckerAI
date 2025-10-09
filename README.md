@@ -33,12 +33,14 @@ a structured accuracy score with an explanatory comment.
 | **Transcription** | [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper) |
 | **AI Reasoning** | [Google Gemini API](https://ai.google.dev/) |
 | **CLI UX** | [Rich](https://github.com/Textualize/rich) |
-| **Environment Management** | `dotenv`, `venv` |
+| **Environment Management** | `dotenv`, `venv`, `Makefile` |
 | **Language** | Python 3.10 or higher |
 
 ---
 
-## ⚙️ Setup
+## ⚙️ Setup (with Makefile)
+
+FactCheckerAI now includes a `Makefile` to simplify setup and execution.
 
 ### 1. Clone the repository
 
@@ -47,19 +49,19 @@ git clone https://github.com/YOUR_USERNAME/FactCheckerAI.git
 cd FactCheckerAI
 ```
 
-### 2. Create and activate a virtual environment
+### 2. Setup and installation
 
 ```bash
-python3 -m venv .venv
-source .venv/bin/activate   # macOS / Linux
-# or
-.\.venv\Scripts\activate    # Windows
+make install
 ```
 
-### 3. Install dependencies
+### 3. Activate the virtual environment
 
 ```bash
-pip install -r requirements.txt
+make activate
+# or manually:
+# source .venv/bin/activate   # macOS / Linux
+# .\.venv\Scripts\activate # Windows
 ```
 
 ### 4. Configure your Gemini API key
@@ -84,26 +86,24 @@ GEMINI_API_KEY=your_api_key_here
 
 ---
 
-## 🚀 Usage
+## 🚀 Usage (with Makefile)
 
-You can run the pipeline directly from the command line.
-
-### Full Pipeline (Download → Transcribe → Analyze)
+### Run the full pipeline (Download → Transcribe → Analyze)
 
 ```bash
-python -m factcheckerai.cli -i "https://www.youtube.com/shorts/7i8ueCZMeeQ"
+make run URL="https://www.youtube.com/shorts/7i8ueCZMeeQ"
 ```
 
-### Transcription Only (Skip AI analysis)
+### Clean temporary and cache files
 
 ```bash
-python -m factcheckerai.cli -i "https://www.youtube.com/watch?v=dQw4w9WgXcQ" --skip-ai
+make clean
 ```
 
-### Save intermediate files (for debugging)
+### Show available commands
 
 ```bash
-python -m factcheckerai.cli -i "https://www.youtube.com/watch?v=dQw4w9WgXcQ" --save
+make help
 ```
 
 ---
@@ -160,6 +160,7 @@ FactCheckerAI/
 │
 ├── .env.example
 ├── .gitignore
+├── Makefile
 ├── requirements.txt
 └── README.md
 ```
