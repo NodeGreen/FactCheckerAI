@@ -4,24 +4,23 @@
 [![Fast Whisper](https://img.shields.io/badge/Faster--Whisper-Transcription-orange)](https://github.com/SYSTRAN/faster-whisper)
 [![Gemini](https://img.shields.io/badge/Google-Gemini_API-brightgreen?logo=google)](https://ai.google.dev/)
 [![yt-dlp](https://img.shields.io/badge/yt--dlp-Downloader-yellow)](https://github.com/yt-dlp/yt-dlp)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Web_Interface-009688?logo=fastapi)](https://fastapi.tiangolo.com/)
 [![License](https://img.shields.io/badge/License-MIT-lightgrey)](LICENSE)
 
 > **FactCheckerAI** is a lightweight Python tool that analyzes short videos or audio clips  
 > (YouTube Shorts, TikToks, Instagram Reels, etc.) and evaluates the factual accuracy  
-> of what is being said — using Google's **Gemini** and local **speech-to-text** processing.
+> of what is being said — using Google's **Gemini API** and local **speech-to-text** processing.
 
 ---
 
 ## 📌 Overview
 
-FactCheckerAI runs a complete pipeline in three simple steps:
+FactCheckerAI can now be used in two modes:
 
-1️⃣ **Download audio** from a given video URL (YouTube, TikTok, Instagram, etc.)  
-2️⃣ **Transcribe** the audio to text using **Faster-Whisper**  
-3️⃣ **Analyze factual accuracy** using **Gemini 2.0 Flash** (or any supported model)
+1️⃣ **CLI Mode** – command-line pipeline with real-time progress indicators.  
+2️⃣ **Web Mode** – interactive FastAPI-based interface with animated feedback and results visualization.
 
-The tool provides a clean CLI with real-time progress indicators and outputs
-a structured accuracy score with an explanatory comment.
+Both share the same AI logic and models, so you can choose how you want to run the analysis.
 
 ---
 
@@ -32,6 +31,7 @@ a structured accuracy score with an explanatory comment.
 | **Downloader** | [yt-dlp](https://github.com/yt-dlp/yt-dlp) |
 | **Transcription** | [Faster-Whisper](https://github.com/SYSTRAN/faster-whisper) |
 | **AI Reasoning** | [Google Gemini API](https://ai.google.dev/) |
+| **Web Interface** | [FastAPI](https://fastapi.tiangolo.com/) + HTML/CSS/JS |
 | **CLI UX** | [Rich](https://github.com/Textualize/rich) |
 | **Environment Management** | `dotenv`, `venv`, `Makefile` |
 | **Language** | Python 3.10 or higher |
@@ -40,7 +40,7 @@ a structured accuracy score with an explanatory comment.
 
 ## ⚙️ Setup (with Makefile)
 
-FactCheckerAI now includes a `Makefile` to simplify setup and execution.
+FactCheckerAI includes a `Makefile` to simplify setup and execution.
 
 ### 1. Clone the repository
 
@@ -55,44 +55,34 @@ cd FactCheckerAI
 make install
 ```
 
-### 3. Activate the virtual environment
+### 3. Configure your Gemini API key
 
-```bash
-make activate
-# or manually:
-# source .venv/bin/activate   # macOS / Linux
-# .\.venv\Scripts\activate # Windows
-```
-
-### 4. Configure your Gemini API key
-
-FactCheckerAI requires a free **Gemini API key** to analyze transcripts.
-
-- Visit [https://aistudio.google.com/app/apikey](https://aistudio.google.com/app/apikey)
-- Copy your API key
-- Create a `.env` file in the project root:
-
-```bash
-touch .env
-```
-
-Add this line inside:
+Get your free Gemini API key from [Google AI Studio](https://aistudio.google.com/app/apikey).  
+Create a `.env` file in the project root and add:
 
 ```
 GEMINI_API_KEY=your_api_key_here
 ```
 
-> 🔒 Never commit your `.env` file — it’s already ignored by `.gitignore`.
+> Never commit your `.env` file — it’s ignored by `.gitignore`.
 
 ---
 
 ## 🚀 Usage (with Makefile)
 
-### Run the full pipeline (Download → Transcribe → Analyze)
+### CLI Mode — Run the full pipeline (Download → Transcribe → Analyze)
 
 ```bash
-make run URL="https://www.youtube.com/shorts/7i8ueCZMeeQ"
+make run-cli URL="https://www.youtube.com/shorts/7i8ueCZMeeQ"
 ```
+
+### Web Mode — Start the interactive interface (localhost:8000)
+
+```bash
+make run-web
+```
+
+Then open your browser at **http://127.0.0.1:8000**.
 
 ### Clean temporary and cache files
 
@@ -108,7 +98,7 @@ make help
 
 ---
 
-## 📊 Example Output
+## 📊 Example Output (CLI)
 
 ```
 ─────────────────────────────────────
@@ -151,6 +141,10 @@ FactCheckerAI/
 │   │   └── downloader.py       # yt-dlp audio downloader
 │   ├── nlp/
 │   │   └── transcriber.py      # Faster-Whisper transcription
+│   ├── web/
+│   │   ├── server.py           # FastAPI web backend
+│   │   ├── templates/          # HTML templates
+│   │   └── static/             # CSS / JS files
 │   ├── cli.py                  # Main command-line interface
 │   └── prompts/
 │       └── factcheck_master.txt
@@ -182,7 +176,7 @@ FactCheckerAI/
 
 - Runs locally with no paid dependencies (Gemini free tier)  
 - Modular design → `AIClient` can be extended to use GPT, Claude, etc.  
-- Silent core modules (only CLI manages output)  
+- Web interface and CLI share the same backend logic  
 - Temporary files stored in `./tmp/`, automatically cleaned up  
 - Compatible with macOS, Linux, and Windows
 
@@ -190,24 +184,11 @@ FactCheckerAI/
 
 ## 🔮 Future Development
 
-FactCheckerAI currently focuses on **video and audio fact-checking**.  
-In upcoming versions, it will support **written content** analysis as well, such as:
-
-- 📰 Fact-checking **articles, blogs, and news sites** via intelligent web scraping  
-- 📄 Analyzing **PDFs and text documents**  
-- 🌐 Assessing factual accuracy of **online posts and social media content**  
-- 🧠 Cross-verifying claims against trusted knowledge sources  
-- ⚙️ Unified pipeline for any content type (video, text, web)
-
----
-
-## 🧑‍💻 Roadmap
-
 - [ ] Web dashboard for fact-check reports  
 - [ ] Multiple model adapters (Gemini, OpenAI, Claude)  
 - [ ] Batch video and article analysis  
-- [ ] JSON output for API integration  
-- [ ] Bias and misinformation detection
+- [ ] JSON API output for external integrations  
+- [ ] Bias and misinformation detection  
 
 ---
 
